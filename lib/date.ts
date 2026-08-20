@@ -1,0 +1,34 @@
+const WEEKDAY_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+function parseDate(dateStr: string): Date {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function toDateStr(d: Date): string {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+// anchorDate가 속한 주(월요일~일요일)의 날짜 7개를 반환합니다.
+export function getWeekDates(anchorDate: string): string[] {
+  const anchor = parseDate(anchorDate);
+  const day = anchor.getDay(); // 0=일 ... 6=토
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const monday = new Date(anchor);
+  monday.setDate(anchor.getDate() + diffToMonday);
+
+  return Array.from({ length: 7 }, (_, i) => {
+    const dt = new Date(monday);
+    dt.setDate(monday.getDate() + i);
+    return toDateStr(dt);
+  });
+}
+
+// "2026-08-21" -> "8/21(금)"
+export function formatDateLabel(dateStr: string): string {
+  const d = parseDate(dateStr);
+  return `${d.getMonth() + 1}/${d.getDate()}(${WEEKDAY_KO[d.getDay()]})`;
+}

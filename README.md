@@ -1,5 +1,9 @@
 # 빈 코트 찾기 (테니스장 실시간 조회)
 
+[![Deployed on Vercel](https://img.shields.io/badge/Live-tennis--court--checker--mauve.vercel.app-2f6f4f?logo=vercel&logoColor=white)](https://tennis-court-checker-mauve.vercel.app/)
+
+**🔗 배포 주소: <https://tennis-court-checker-mauve.vercel.app/>**
+
 용인시립테니스장 / 광주 양벌테니스돔의 빈 코트 현황을 한 페이지에서
 조회하는 Next.js 프로젝트입니다.
 
@@ -50,19 +54,14 @@
    날짜×시간대 파싱 로직을 이어서 구현하고 광주돔과 같은 주간 표로
    붙일게요.
 
-목록에 등장하는 용인 테니스장별 `resveId`(2026-08-20 기준 확인, 코트 구성이
-바뀌면 값도 바뀔 수 있어 참고용):
+목록에 등장하는 용인 테니스장별 `resveId`(1차 확인분, 코트 구성이 매년
+바뀔 수 있어 참고용):
 
-| resveId | 코트 |
-|---|---|
-| 13431 | 남산근린공원 테니스장(A코트) |
-| 13432 | 기흥 테니스장(D코트) |
-| 13433 | 기흥 테니스장(B코트) |
-| 13434 | 기흥 테니스장(A코트) |
-| 13435 | 공세동 테니스장 |
-| 13439 | 성복배수지 테니스장 6코트 |
-| 13440 | 성복배수지 테니스장 7코트 |
-| 13671 | 남사 테니스장 |
+| resveId      | 코트                               |
+| ------------ | ---------------------------------- |
+| 13431~13435  | 기흥 테니스장 7코트 / A / B / D 등 |
+| 13439, 13440 | (목록에서 추가 확인 필요)          |
+| 13671        | (목록에서 추가 확인 필요)          |
 
 ## 스크래핑 관련 원칙
 
@@ -85,15 +84,19 @@ http://localhost:3000 에서 확인.
 ## GitHub + Vercel 배포
 
 \`\`\`bash
+
 # 1. Git 초기화 & 첫 커밋
+
 git init
 git add .
 git commit -m "init: 테니스장 빈 코트 조회 프로젝트"
 
 # 2. GitHub 레포 생성 (gh CLI가 있다면)
+
 gh repo create tennis-court-checker --public --source=. --push
 
 # gh CLI가 없다면: github.com에서 새 레포 만든 뒤
+
 git remote add origin <레포 URL>
 git branch -M main
 git push -u origin main

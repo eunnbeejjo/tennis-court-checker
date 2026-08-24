@@ -12,14 +12,10 @@ export default function GwangjuPage() {
         광주 양벌테니스돔
       </h1>
       <p className="text-sm text-neutral-500 mb-5">
-        선택한 날짜가 속한 한 주(월~일)를 날짜 x 시간대 표로 보여줘요. 비어있는
+        화살표로 한 주씩 이동하면서 날짜 x 시간대 표로 조회해요. 비어있는
         코트만 표시돼요.
       </p>
-      <VenueSearch
-        region="광주"
-        dateLabel="날짜 (선택한 날짜가 속한 주 전체를 조회해요)"
-        submitLabel="주간 빈 코트 조회"
-      />
+      <VenueSearch region="광주" weekly />
     </div>
   );
 }

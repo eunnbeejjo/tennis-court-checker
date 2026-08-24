@@ -32,3 +32,13 @@ export function formatDateLabel(dateStr: string): string {
   const d = parseDate(dateStr);
   return `${d.getMonth() + 1}/${d.getDate()}(${WEEKDAY_KO[d.getDay()]})`;
 }
+
+export function addDays(dateStr: string, days: number): string {
+  const d = parseDate(dateStr);
+  d.setDate(d.getDate() + days);
+  return toDateStr(d);
+}
+
+export function todayStr(): string {
+  return toDateStr(new Date());
+}

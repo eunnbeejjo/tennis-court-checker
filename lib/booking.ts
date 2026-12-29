@@ -1,4 +1,8 @@
+import { Venue } from "./types";
 import { addDays, longDate, todayStr, weekdayLabel } from "./date";
+
+// 네이버 예약은 코트마다 열린 상품만 조회하므로 기간은 넉넉하게 둡니다.
+const NAVER_DAYS = 60;
 
 // 양벌테니스돔은 매월 18일 오전 9시(한국 시간)에 다음 달 예약이 한꺼번에 열립니다.
 // 사이트 API는 아직 열리지 않은 날짜도 "예약 가능"으로 응답하므로 직접 걸러야 해요.
@@ -12,11 +16,18 @@ function utcDateStr(y: number, monthIndex: number, d: number): string {
 export interface BookingWindow {
   first: string; // 오늘
   last: string; // 지금 예약할 수 있는 마지막 날
-  nextOpening: string; // 안내 문구. 예: "2월 예약은 1월 18일 9시 오픈"
+  nextOpening: string | null; // 안내 문구. 예: "2월 예약은 1월 18일 9시 오픈"
 }
 
-export function getBookingWindow(now: Date = new Date()): BookingWindow {
+export function getBookingWindow(
+  venue: Venue,
+  now: Date = new Date()
+): BookingWindow {
   const first = todayStr(now);
+  if (venue.naverBusinessId) {
+    return { first, last: addDays(first, NAVER_DAYS), nextOpening: null };
+  }
+
   const [y, m] = first.split("-").map(Number);
   const month = m - 1;
   const opened =
@@ -41,9 +52,9 @@ export function isBookable(date: string, { first, last }: BookingWindow) {
   return date >= first && date <= last;
 }
 
-// 조회 화면의 기본 날짜. 월요일은 정기 휴무라 화요일부터 보여줍니다.
-export function defaultDate(window: BookingWindow): string {
-  return weekdayLabel(window.first) === "월"
+// 조회 화면의 기본 날짜. 월요일이 정기 휴무면 화요일부터 보여줍니다.
+export function defaultDate(venue: Venue, window: BookingWindow): string {
+  return venue.closedOnMonday && weekdayLabel(window.first) === "월"
     ? clampDate(addDays(window.first, 1), window)
     : window.first;
 }

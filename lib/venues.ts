@@ -1,27 +1,41 @@
 import { Venue, VenueId } from "./types";
 
-// 지금은 1곳만 실서비스 대상. 나중에 테니스장이 늘어나면
-// 이 배열을 DB(Supabase 등)로 옮기면 됩니다.
-//
-// 성남시립테니스장(res.isdc.co.kr)은 제외했습니다:
-// WAF가 비정상 접근으로 판단해 계정/세션을 반복적으로 차단해서
-// 안정적인 실시간 조회가 어렵다고 판단, 사용자 결정으로 지원 중단.
-// 필요하면 lib/venues-disabled.ts 참고해서 다시 살릴 수 있어요.
+// 성남시립테니스장(res.isdc.co.kr)은 WAF가 계정/세션을 반복 차단해서 제외했습니다.
 export const VENUES: Venue[] = [
   {
     id: "gwangju-yangbeol",
     name: "광주 양벌테니스돔",
-    region: "광주",
-    address: "경기도 광주시 양벌동",
-    lat: 37.4098,
-    lng: 127.2947,
+    shortName: "광주돔",
     reservationUrl: "https://www.gjcs.or.kr/Yangbeol/facilities",
-    // gjcenter.gjcs.or.kr의 캘린더 JSON API를 직접 호출해서
-    // 코트/시간대별 예약 가능 여부를 그대로 가져옵니다.
-    bookingType: "slot",
+    closedOnMonday: true,
   },
+  {
+    ...naverVenue("yongin-best", "용인베스트테니스", "용인베스트", "1128841"),
+    courtNote: "1~4 실내, A~D 실외",
+  },
+  naverVenue("pamir", "파미르 테니스장", "파미르", "1376902"),
+  naverVenue("yongin-flex", "용인플렉스테니스", "용인플렉스", "1595608"),
+  naverVenue("filkins", "필킨스 테니스장", "필킨스", "1020094"),
+  naverVenue("bundang-tc", "분당테니스클럽", "분당TC", "1766942"),
 ];
 
-export function getVenue(id: VenueId): Venue {
-  return VENUES.find((v) => v.id === id)!;
+// businessId는 예약 페이지 주소(m.booking.naver.com/booking/10/bizes/숫자)의 숫자입니다.
+function naverVenue(
+  id: VenueId,
+  name: string,
+  shortName: string,
+  businessId: string
+): Venue {
+  return {
+    id,
+    name,
+    shortName,
+    reservationUrl: `https://m.booking.naver.com/booking/10/bizes/${businessId}`,
+    naverBusinessId: businessId,
+    closedOnMonday: false,
+  };
+}
+
+export function getVenue(id: string): Venue | undefined {
+  return VENUES.find((v) => v.id === id);
 }

@@ -3,17 +3,13 @@ import { CourtSlot } from "./types";
 export interface TimeRow {
   start: string;
   end: string;
-  open: string[]; // 예약 가능한 코트 번호
+  open: string[]; // 예약 가능한 코트 이름
 }
 
 export interface DaySchedule {
   date: string;
   rows: TimeRow[]; // 비어 있으면 휴무
   openCount: number;
-}
-
-function courtNumber(courtName: string): string {
-  return courtName.match(/\d+/)?.[0] ?? courtName;
 }
 
 function byNumber(a: string, b: string): number {
@@ -26,20 +22,20 @@ export function buildWeekSchedule(
   weekDates: string[]
 ): { days: DaySchedule[]; courts: string[] } {
   const courts = Array.from(
-    new Set(slots.map((s) => courtNumber(s.courtName)))
+    new Set(slots.map((s) => s.courtName))
   ).sort(byNumber);
 
   const days = weekDates.map((date) => {
     const rows = new Map<string, TimeRow>();
     for (const s of slots) {
-      if (s.date !== date || !s.startTime || !s.endTime) continue;
+      if (s.date !== date) continue;
       const key = `${s.startTime}-${s.endTime}`;
       const row = rows.get(key) ?? {
         start: s.startTime,
         end: s.endTime,
         open: [],
       };
-      if (s.available) row.open.push(courtNumber(s.courtName));
+      if (s.available) row.open.push(s.courtName);
       rows.set(key, row);
     }
     const sorted = Array.from(rows.values()).sort((a, b) =>

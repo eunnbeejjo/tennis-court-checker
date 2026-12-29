@@ -1,4 +1,4 @@
-import { BookingWindow, clampDate, defaultDate } from "@/lib/booking";
+import { BookingWindow, clampDate } from "@/lib/booking";
 import { addDays, longDate } from "@/lib/date";
 
 interface Props {
@@ -6,6 +6,7 @@ interface Props {
   weekDates: string[]; // 월~일
   bookingWindow: BookingWindow;
   onDateChange: (date: string) => void;
+  onToday: () => void;
 }
 
 const BUTTON =
@@ -16,6 +17,7 @@ export default function WeekNav({
   weekDates,
   bookingWindow,
   onDateChange,
+  onToday,
 }: Props) {
   const { first, last, nextOpening } = bookingWindow;
   const go = (date: string) => onDateChange(clampDate(date, bookingWindow));
@@ -50,9 +52,11 @@ export default function WeekNav({
                 : longDate(end)
             }`}
         </span>
-        <span className="text-[11px] font-normal text-neutral-600">
-          {nextOpening}
-        </span>
+        {nextOpening && (
+          <span className="text-[11px] font-normal text-neutral-600">
+            {nextOpening}
+          </span>
+        )}
         <input
           type="date"
           aria-label="날짜로 이동"
@@ -82,7 +86,7 @@ export default function WeekNav({
       </button>
       <button
         type="button"
-        onClick={() => onDateChange(defaultDate(bookingWindow))}
+        onClick={onToday}
         className={`${BUTTON} px-3`}
       >
         오늘

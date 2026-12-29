@@ -1,37 +1,32 @@
-export type VenueId = "gwangju-yangbeol";
+export type VenueId =
+  | "gwangju-yangbeol"
+  | "yongin-best"
+  | "pamir"
+  | "yongin-flex"
+  | "filkins"
+  | "bundang-tc";
 
 export interface Venue {
   id: VenueId;
   name: string;
-  region: string; // 지역 필터용 (예: "광주")
-  address: string;
-  lat: number;
-  lng: number;
+  shortName: string; // 상단 탭에 쓰는 이름
   reservationUrl: string;
-  // 이 테니스장이 실제로 "시간대별 슬롯 예약"인지, "월단위 선착순 접수"인지
-  // -> UI에 안내 문구를 다르게 보여주기 위함
-  bookingType:
-    | "slot"
-    | "monthly-application"
-    | "unknown"
-    | "no-scraping-robots-disallowed";
+  naverBusinessId?: string; // 네이버 예약으로 운영하는 곳만
+  closedOnMonday: boolean;
+  courtNote?: string; // 코트 이름만으로 알기 어려울 때 하단에 덧붙이는 설명
 }
 
 export interface CourtSlot {
-  venueId: VenueId;
-  courtName: string; // 예: "1코트", "A코트"
+  courtName: string; // 화면에 표시할 짧은 이름. 예: "1", "루프탑"
   date: string; // YYYY-MM-DD
-  time: string; // 예: "09:00-11:00"
-  startTime?: string; // 예: "09:00" (주간 표 렌더링용, 있으면 사용)
-  endTime?: string; // 예: "11:00"
+  startTime: string; // 예: "09:00"
+  endTime: string; // 예: "11:00"
   available: boolean;
 }
 
 export interface CourtQueryResult {
   venue: Venue;
   slots: CourtSlot[];
-  // 스크래핑이 아직 미구현/실패한 경우, 혹은 정책상 스크래핑을 하지 않는
-  // 경우(robots.txt 등)를 명시적으로 표시
-  status: "ok" | "not-implemented" | "no-scraping" | "error";
+  status: "ok" | "error";
   message?: string;
 }

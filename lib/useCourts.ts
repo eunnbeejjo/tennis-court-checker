@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CourtQueryResult } from "./types";
+import { CourtQueryResult, VenueId } from "./types";
 
 // 한 테니스장의 현황을 조회합니다. date가 바뀔 때만 자동으로 다시 조회하고,
 // date가 null이면(아직 날짜를 모르면) 조회하지 않아요.
-export function useCourts(region: string, date: string | null) {
+export function useCourts(venueId: VenueId, date: string | null) {
   const [result, setResult] = useState<CourtQueryResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [fetchedAt, setFetchedAt] = useState<Date | null>(null);
@@ -21,13 +21,13 @@ export function useCourts(region: string, date: string | null) {
     (async () => {
       try {
         const res = await fetch(
-          `/api/courts?date=${date}&region=${encodeURIComponent(region)}`,
+          `/api/courts?date=${date}&venue=${venueId}`,
           { signal: controller.signal }
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data: { results: CourtQueryResult[] } = await res.json();
+        const data: { result: CourtQueryResult } = await res.json();
         if (controller.signal.aborted) return;
-        setResult(data.results[0] ?? null);
+        setResult(data.result);
         setFetchedAt(new Date());
       } catch (e) {
         if (controller.signal.aborted) return;
@@ -37,7 +37,7 @@ export function useCourts(region: string, date: string | null) {
     })();
 
     return () => controller.abort();
-  }, [region, date, reloadKey]);
+  }, [venueId, date, reloadKey]);
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 

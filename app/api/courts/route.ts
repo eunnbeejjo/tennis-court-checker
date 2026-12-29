@@ -1,30 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { queryVenues } from "@/lib/scrapers";
-import { VENUES } from "@/lib/venues";
-import { VenueId } from "@/lib/types";
+import { queryVenue } from "@/lib/scrapers";
+import { getVenue } from "@/lib/venues";
 
 export const dynamic = "force-dynamic"; // 항상 실시간으로 실행, 캐시 안 함
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const date = searchParams.get("date"); // YYYY-MM-DD
-  const region = searchParams.get("region"); // "전체" | "광주"
+  const venue = getVenue(searchParams.get("venue") ?? "gwangju-yangbeol");
 
-  if (!date) {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !venue) {
     return NextResponse.json(
-      { error: "date 쿼리 파라미터가 필요합니다 (YYYY-MM-DD)" },
+      { error: "date(YYYY-MM-DD)와 venue를 확인해주세요" },
       { status: 400 }
     );
   }
 
-  const targetVenues =
-    !region || region === "전체"
-      ? VENUES
-      : VENUES.filter((v) => v.region === region);
-
-  const venueIds: VenueId[] = targetVenues.map((v) => v.id);
-
-  const results = await queryVenues(venueIds, date);
-
-  return NextResponse.json({ date, region: region ?? "전체", results });
+  return NextResponse.json({ date, result: await queryVenue(venue, date) });
 }

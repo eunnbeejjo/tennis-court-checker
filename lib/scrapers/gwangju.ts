@@ -1,9 +1,9 @@
 import { CourtQueryResult, CourtSlot } from "../types";
-import { VENUES } from "../venues";
+import { getVenue } from "../venues";
 import { getBookingWindow, isBookable } from "../booking";
 import { getWeekDates, timeStr } from "../date";
 
-const venue = VENUES.find((v) => v.id === "gwangju-yangbeol")!;
+const venue = getVenue("gwangju-yangbeol")!;
 
 /**
  * 광주시체육회 종합체육정보시스템 - 양벌테니스돔.
@@ -91,12 +91,10 @@ async function fetchCourtSlots(
   return raw
     .filter((r) => r.start_time && r.end_time) // 휴관일(use_yn:"E") 등 시간 정보 없는 항목 제외
     .map((r) => ({
-      venueId: "gwangju-yangbeol",
-      courtName: r.place_nm,
+      courtName: r.place_nm.match(/\d+/)?.[0] ?? r.place_nm,
       date,
-      time: `${r.start_time}-${r.end_time} (${r.time_nm})`,
-      startTime: r.start_time,
-      endTime: r.end_time,
+      startTime: r.start_time!,
+      endTime: r.end_time!,
       available: r.use_yn === "N",
     }));
 }
@@ -106,7 +104,7 @@ export async function scrapeGwangjuYangbeol(
 ): Promise<CourtQueryResult> {
   try {
     const now = new Date();
-    const bookingWindow = getBookingWindow(now);
+    const bookingWindow = getBookingWindow(venue, now);
     const dates = getWeekDates(anchorDate).filter((d) =>
       isBookable(d, bookingWindow)
     );
@@ -133,7 +131,7 @@ export async function scrapeGwangjuYangbeol(
 
     // 오늘 이미 시작한 시간대는 예약할 수 없는 것으로 봅니다.
     const slots = responses.flatMap((r) => r ?? []).map((s) =>
-      s.date === bookingWindow.first && s.startTime! <= timeStr(now)
+      s.date === bookingWindow.first && s.startTime <= timeStr(now)
         ? { ...s, available: false }
         : s
     );

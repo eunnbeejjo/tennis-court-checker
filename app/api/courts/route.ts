@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic"; // 항상 실시간으로 실행, 캐시
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const date = searchParams.get("date"); // YYYY-MM-DD
-  const region = searchParams.get("region"); // "전체" | "용인" | "성남" | "광주"
+  const region = searchParams.get("region"); // "전체" | "광주"
 
   if (!date) {
     return NextResponse.json(

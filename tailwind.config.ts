@@ -5,14 +5,27 @@ const config: Config = {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  // 터치 기기에서 탭한 뒤 hover 스타일이 남지 않게 합니다.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          "Pretendard",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Apple SD Gothic Neo",
+          "Noto Sans KR",
+          "Malgun Gothic",
+          "sans-serif",
+        ],
+      },
       colors: {
+        ball: "#d9ec4a", // 테니스공 노랑, 강조용
+        surface: "#f5f8f6", // 페이지 배경
         court: {
           DEFAULT: "#2f6f4f", // 테니스 코트 그린
           light: "#e9f5ee",
-          // 주간 표 히트맵용 순차(sequential) 단계 (연함 -> 진함, 빈 코트 수 기준)
-          mid: "#bfe0cd",
           dark: "#1f4d37",
         },
       },

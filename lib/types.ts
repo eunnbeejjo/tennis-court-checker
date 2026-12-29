@@ -1,9 +1,9 @@
-export type VenueId = "yongin" | "gwangju-yangbeol";
+export type VenueId = "gwangju-yangbeol";
 
 export interface Venue {
   id: VenueId;
   name: string;
-  region: string; // 지역 필터용 (예: "용인", "성남", "광주")
+  region: string; // 지역 필터용 (예: "광주")
   address: string;
   lat: number;
   lng: number;

@@ -1,6 +1,7 @@
 import { CourtQueryResult, CourtSlot } from "../types";
 import { VENUES } from "../venues";
-import { getWeekDates } from "../date";
+import { getBookingWindow, isBookable } from "../booking";
+import { getWeekDates, timeStr } from "../date";
 
 const venue = VENUES.find((v) => v.id === "gwangju-yangbeol")!;
 
@@ -29,8 +30,8 @@ const venue = VENUES.find((v) => v.id === "gwangju-yangbeol")!;
  * - 휴관일(예: 매주 월요일)에는 시간대 목록 대신 use_yn:"E" 단일 항목만
  *   내려옵니다 (start_time/end_time 없음) -> 이런 항목은 무시합니다.
  *
- * 이 스크레이퍼는 date를 "기준일"로 받아서, 그 날이 속한 주(월~일) 전체를
- * 한 번에 조회합니다 (주간 빈 코트 표 렌더링용).
+ * 이 스크레이퍼는 date를 "기준일"로 받아서, 그 날이 속한 주(월~일)에서 지금
+ * 예약할 수 있는 날짜만 조회합니다. 지난 날짜와 아직 열리지 않은 달은 뺍니다.
  */
 
 const BASE_URL =
@@ -64,7 +65,7 @@ interface RawSlot {
 async function fetchCourtSlots(
   date: string,
   placeCode: string
-): Promise<CourtSlot[]> {
+): Promise<CourtSlot[] | null> {
   const url = new URL(BASE_URL);
   url.searchParams.set("company_code", "GJCS03");
   url.searchParams.set("part_code", "10");
@@ -83,7 +84,7 @@ async function fetchCourtSlots(
     cache: "no-store",
   });
 
-  if (!res.ok) return [];
+  if (!res.ok) return null;
 
   const raw: RawSlot[] = await res.json();
 
@@ -104,18 +105,23 @@ export async function scrapeGwangjuYangbeol(
   anchorDate: string
 ): Promise<CourtQueryResult> {
   try {
-    const weekDates = getWeekDates(anchorDate);
+    const now = new Date();
+    const bookingWindow = getBookingWindow(now);
+    const dates = getWeekDates(anchorDate).filter((d) =>
+      isBookable(d, bookingWindow)
+    );
 
     const perDay = await Promise.all(
-      weekDates.map((date) =>
+      dates.map((date) =>
         Promise.all(
           COURT_PLACE_CODES.map((c) => fetchCourtSlots(date, c.placeCode))
         )
       )
     );
-    const slots = perDay.flat(2);
+    const responses = perDay.flat();
 
-    if (slots.length === 0) {
+    // 응답은 왔는데 시간대가 없으면 휴무이므로 오류가 아닙니다.
+    if (responses.length > 0 && responses.every((r) => r === null)) {
       return {
         venue,
         slots: [],
@@ -124,6 +130,13 @@ export async function scrapeGwangjuYangbeol(
           "코트 데이터를 가져오지 못했어요. place_code 매핑이 잘못됐을 수 있어요.",
       };
     }
+
+    // 오늘 이미 시작한 시간대는 예약할 수 없는 것으로 봅니다.
+    const slots = responses.flatMap((r) => r ?? []).map((s) =>
+      s.date === bookingWindow.first && s.startTime! <= timeStr(now)
+        ? { ...s, available: false }
+        : s
+    );
 
     return { venue, slots, status: "ok" };
   } catch (err) {

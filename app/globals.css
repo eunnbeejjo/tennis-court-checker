@@ -2,6 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  @apply bg-surface;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  @apply bg-neutral-50 text-neutral-900;
+  @apply bg-surface text-neutral-900 antialiased;
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+  /* 노치와 홈 인디케이터 영역을 피합니다. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  @apply outline outline-2 outline-offset-2 outline-court;
 }

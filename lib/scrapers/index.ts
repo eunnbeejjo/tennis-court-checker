@@ -1,9 +1,7 @@
 import { VenueId, CourtQueryResult } from "../types";
-import { scrapeYongin } from "./yongin";
 import { scrapeGwangjuYangbeol } from "./gwangju";
 
 const SCRAPERS: Record<VenueId, (date: string) => Promise<CourtQueryResult>> = {
-  yongin: scrapeYongin,
   "gwangju-yangbeol": scrapeGwangjuYangbeol,
 };
 

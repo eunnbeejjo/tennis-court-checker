@@ -4,6 +4,7 @@ const config: Config = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/**/*.ts",
   ],
   // 터치 기기에서 탭한 뒤 hover 스타일이 남지 않게 합니다.
   future: { hoverOnlyWhenSupported: true },

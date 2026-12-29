@@ -52,11 +52,8 @@ export default function FavoritePanel({
                 // 번호가 많은 날은 두 줄로 나눠 칸이 너무 길어지지 않게 합니다.
                 <ul
                   aria-label="남은 코트"
-                  className={`mx-auto mt-1 grid w-fit font-bold text-ball ${
-                    // "루프탑"처럼 이름이 긴 코트는 작게 써야 칸에 들어갑니다.
-                    labels.some((label) => label.length > 2 && /[^\d~]/.test(label))
-                      ? "whitespace-nowrap text-[13px] leading-5"
-                      : `gap-x-3 text-lg leading-6 ${labels.length > 3 ? "grid-cols-2" : ""}`
+                  className={`mx-auto mt-1 grid w-fit gap-x-3 text-lg font-bold leading-6 text-ball ${
+                    labels.length > 3 ? "grid-cols-2" : ""
                   }`}
                 >
                   {labels.map((label) => (

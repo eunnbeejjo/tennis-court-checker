@@ -29,14 +29,13 @@ export function buildWeekSchedule(
     const rows = new Map<string, TimeRow>();
     for (const s of slots) {
       if (s.date !== date) continue;
-      const key = `${s.startTime}-${s.endTime}`;
-      const row = rows.get(key) ?? {
+      const row = rows.get(s.startTime) ?? {
         start: s.startTime,
         end: s.endTime,
         open: [],
       };
       if (s.available) row.open.push(s.courtName);
-      rows.set(key, row);
+      rows.set(s.startTime, row);
     }
     const sorted = Array.from(rows.values()).sort((a, b) =>
       a.start.localeCompare(b.start)

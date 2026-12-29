@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "빈 코트 찾기",
-    short_name: "빈 코트",
-    description: "광주 양벌테니스돔의 시간대별 빈 코트 번호",
+    name: "bincourt",
+    short_name: "bincourt",
+    description: "광주 양벌테니스돔과 사설 테니스장의 시간대별 빈 코트",
     lang: "ko",
     start_url: "/",
     display: "standalone",

@@ -70,3 +70,19 @@ export function longDate(dateStr: string): string {
 export function weekdayLabel(dateStr: string): string {
   return WEEKDAY_KO[parseDate(dateStr).getDay()];
 }
+
+export function isWeekend(dateStr: string): boolean {
+  return [0, 6].includes(parseDate(dateStr).getDay());
+}
+
+// 토요일은 파랑, 일요일은 빨강
+export function weekdayColor(dateStr: string): string {
+  const day = parseDate(dateStr).getDay();
+  if (day === 6) return "text-blue-700";
+  if (day === 0) return "text-red-600";
+  return "text-neutral-900";
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / (24 * 60 * 60 * 1000));
+}

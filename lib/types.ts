@@ -4,16 +4,19 @@ export type VenueId =
   | "pamir"
   | "yongin-flex"
   | "filkins"
-  | "bundang-tc";
+  | "bundang-tc"
+  | "iam-tennis";
+
+export type CourtKind = "indoor" | "outdoor" | "unknown";
 
 export interface Venue {
   id: VenueId;
   name: string;
-  shortName: string; // 상단 탭에 쓰는 이름
   reservationUrl: string;
-  naverBusinessId?: string; // 네이버 예약으로 운영하는 곳만
   closedOnMonday: boolean;
-  courtNote?: string; // 코트 이름만으로 알기 어려울 때 하단에 덧붙이는 설명
+  naverBusinessId?: string; // 네이버 예약으로 운영하는 곳만
+  // 상품 이름에 실내/야외가 안 적힌 코트의 구분. 키는 화면에 쓰는 코트 이름, "*"는 전부
+  courtKinds?: Record<string, CourtKind>;
 }
 
 export interface CourtSlot {
@@ -22,6 +25,8 @@ export interface CourtSlot {
   startTime: string; // 예: "09:00"
   endTime: string; // 예: "11:00"
   available: boolean;
+  kind?: CourtKind;
+  itemId?: string; // 네이버 예약 상품 번호
 }
 
 export interface CourtQueryResult {

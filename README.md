@@ -1,8 +1,8 @@
-# 빈 코트 찾기 (테니스장 실시간 조회)
+# bincourt (테니스장 빈 코트 찾기)
 
-[![Deployed on Vercel](https://img.shields.io/badge/Live-tennis--court--checker--mauve.vercel.app-2f6f4f?logo=vercel&logoColor=white)](https://tennis-court-checker-mauve.vercel.app/)
+[![Deployed on Vercel](https://img.shields.io/badge/Live-bincourt--tennis.vercel.app-2f6f4f?logo=vercel&logoColor=white)](https://bincourt-tennis.vercel.app/)
 
-**🔗 배포 주소: <https://tennis-court-checker-mauve.vercel.app/>**
+**🔗 배포 주소: <https://bincourt-tennis.vercel.app/>**
 
 광주 양벌테니스돔의 빈 코트를 시간대별 코트 번호로 보여주는 Next.js
 프로젝트입니다. 아이폰 홈 화면에 추가하면 웹앱으로 쓸 수 있습니다
@@ -21,7 +21,8 @@
   WAF가 비정상 접근으로 판단해 계정/세션을 반복 차단해서 안정적인 실시간
   조회가 어렵다고 판단해 제외했습니다.
 
-- **네이버 예약 테니스장** (용인베스트, 파미르, 용인플렉스, 필킨스, 분당테니스클럽): `lib/scrapers/naver.ts` —
+- **네이버 예약 테니스장** (용인베스트, 파미르, 용인플렉스, 필킨스, 분당테니스클럽,
+  아이엠테니스): `lib/scrapers/naver.ts` —
   예약 화면이 쓰는 비공식 GraphQL을 사용합니다. 예고 없이 막히거나 바뀔 수
   있어요. 추가하려면 예약 페이지 주소의 `bizes/숫자`를 `lib/venues.ts`에
   넣으면 됩니다.
@@ -56,7 +57,7 @@ git commit -m "init: 테니스장 빈 코트 조회 프로젝트"
 
 # 2. GitHub 레포 생성 (gh CLI가 있다면)
 
-gh repo create tennis-court-checker --public --source=. --push
+gh repo create bincourt --public --source=. --push
 
 # gh CLI가 없다면: github.com에서 새 레포 만든 뒤
 

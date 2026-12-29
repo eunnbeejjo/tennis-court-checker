@@ -1,9 +1,9 @@
 import { CourtQueryResult, CourtSlot } from "../types";
-import { getVenue } from "../venues";
+import { DOME } from "../venues";
 import { getBookingWindow, isBookable } from "../booking";
 import { getWeekDates, timeStr } from "../date";
 
-const venue = getVenue("gwangju-yangbeol")!;
+const venue = DOME;
 
 /**
  * 광주시체육회 종합체육정보시스템 - 양벌테니스돔.

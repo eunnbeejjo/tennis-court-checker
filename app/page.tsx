@@ -1,11 +1,5 @@
-import NaverLinks from "@/components/NaverLinks";
-import WeeklyCourts from "@/components/WeeklyCourts";
+import CourtApp from "@/components/CourtApp";
 
 export default function Home() {
-  return (
-    <>
-      <WeeklyCourts />
-      <NaverLinks />
-    </>
-  );
+  return <CourtApp />;
 }

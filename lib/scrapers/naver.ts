@@ -1,6 +1,11 @@
-import { BookingWindow, getBookingWindow, isBookable } from "../booking";
-import { addDays, getWeekDates, timeStr } from "../date";
-import { CourtQueryResult, CourtSlot, Venue } from "../types";
+import {
+  BookingWindow,
+  getBookingWindow,
+  getPageDates,
+  isBookable,
+} from "../booking";
+import { addDays, timeStr } from "../date";
+import { CourtKind, CourtQueryResult, CourtSlot, Venue } from "../types";
 
 /**
  * 네이버 예약 (m.booking.naver.com)
@@ -16,8 +21,6 @@ const GRAPHQL_URL = "https://m.booking.naver.com/graphql";
 const BUSINESS_TYPE_ID = 10;
 const ITEMS_TTL_MS = 10 * 60 * 1000;
 const SCHEDULE_TTL_MS = 60 * 1000;
-// 24시간 운영하는 곳도 새벽 시간은 표만 길어져서 보여주지 않습니다.
-const FIRST_START = "06:00";
 
 const ITEMS_QUERY = `query bizItems($input: BizItemsParams) {
   bizItems(input: $input) { bizItemId name isClosedBooking bookableSettingJson }
@@ -127,16 +130,25 @@ function itemMonth(name: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-// "1월 야외코트 1번 잔디코트" -> "야외1", "실내 1층 단독 하드 코트" -> "1층",
-// "*실외코트 A" -> "A"
+// "실내 1층 단독 하드 코트" -> "1층", "1월 야외코트 1번 잔디코트" -> "1",
+// "*실외코트 A" -> "A". 실내/야외는 따로 표시하므로 이름에서 뺍니다.
 function shortCourtName(name: string): string {
   if (name.includes("루프탑")) return "루프탑";
   const short = name
     .replace(/\d{1,2}월/g, "")
-    .replace(/테니스(클럽|장|코트)?|코트|실내|실외|단독|하드|잔디|대관|예약/g, "")
+    .replace(
+      /테니스(클럽|장|코트)?|코트|실내|실외|야외|단독|하드|잔디|대관|예약/g,
+      ""
+    )
     .replace(/(\d+)번/g, "$1")
     .replace(/[\s()[\]*]/g, "");
-  return short || name;
+  return short || "1면";
+}
+
+function courtKind(itemName: string, courtName: string, venue: Venue): CourtKind {
+  if (/야외|실외|루프탑/.test(itemName)) return "outdoor";
+  if (itemName.includes("실내")) return "indoor";
+  return venue.courtKinds?.[courtName] ?? venue.courtKinds?.["*"] ?? "unknown";
 }
 
 function isCourtItem(item: BizItem): boolean {
@@ -156,7 +168,7 @@ function endTime(start: string, minutes: number): string {
 
 function toSlot(
   unit: HourlyUnit,
-  courtName: string,
+  court: Pick<CourtSlot, "courtName" | "kind" | "itemId">,
   window: BookingWindow,
   now: string
 ): CourtSlot {
@@ -164,7 +176,7 @@ function toSlot(
   const startTime = unit.unitStartTime.slice(11, 16);
   const started = date === window.first && startTime <= now;
   return {
-    courtName,
+    ...court,
     date,
     startTime,
     endTime: endTime(startTime, unit.duration),
@@ -184,7 +196,9 @@ export async function scrapeNaver(
     const businessId = venue.naverBusinessId!;
     const now = new Date();
     const window = getBookingWindow(venue, now);
-    const dates = getWeekDates(anchorDate).filter((d) => isBookable(d, window));
+    const dates = getPageDates(venue, anchorDate).filter((d) =>
+      isBookable(d, window)
+    );
     if (dates.length === 0) return { venue, slots: [], status: "ok" };
 
     const items = (await fetchItems(businessId)).filter(isCourtItem);
@@ -202,15 +216,19 @@ export async function scrapeNaver(
           own[own.length - 1]
         );
         const courtName = shortCourtName(item.name);
+        const court = {
+          courtName,
+          kind: courtKind(item.name, courtName, venue),
+          itemId: item.bizItemId,
+        };
         return units
           .filter(
             (u) =>
               u.isBusinessDay &&
               u.isUnitBusinessDay &&
-              u.unitStartTime.slice(11, 16) >= FIRST_START &&
               own.includes(u.unitStartTime.slice(0, 10))
           )
-          .map((u) => toSlot(u, courtName, window, timeStr(now)));
+          .map((u) => toSlot(u, court, window, timeStr(now)));
       })
     );
     return { venue, slots: perItem.flat(), status: "ok" };

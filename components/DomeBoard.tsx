@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import VenueTabs from "./VenueTabs";
+import ReloadButton from "./ReloadButton";
 import WeekNav from "./WeekNav";
 import FavoritePanel from "./FavoritePanel";
 import SlotTable from "./SlotTable";
@@ -11,71 +11,57 @@ import {
   clampDate,
   defaultDate,
   getBookingWindow,
+  getPageDates,
   isBookable,
 } from "@/lib/booking";
-import { getWeekDates } from "@/lib/date";
+import { isWeekend } from "@/lib/date";
 import { buildWeekSchedule } from "@/lib/schedule";
-import { Venue } from "@/lib/types";
+import { useAutoRefresh } from "@/lib/useAutoRefresh";
 import { useCourts } from "@/lib/useCourts";
-import { VENUES } from "@/lib/venues";
-
-// 홈 화면 앱은 닫아도 이전 화면이 남아 있어서, 이 시간이 지난 뒤 다시 열면
-// 새로 조회합니다. 화면이 열려 있는 동안 반복 조회하지는 않아요.
-const STALE_MS = 10 * 60 * 1000;
+import { DOME } from "@/lib/venues";
 
 // 평일에 주로 보는 시간. 맨 위에 따로 크게 보여줍니다.
 const WEEKDAY_FAVORITE = "20:00";
-
-// 월요일부터 시작하는 한 주에서의 위치
-const WEEKEND = [5, 6];
 
 function pick<T>(items: T[], indexes: number[]): T[] {
   return indexes.map((i) => items[i]);
 }
 
-export default function WeeklyCourts() {
-  const [venue, setVenue] = useState<Venue>(VENUES[0]);
+const venue = DOME;
+
+export default function DomeBoard({ active }: { active: boolean }) {
   // 페이지가 빌드 시점에 정적 생성되므로, "오늘"은 브라우저에서 정해야 합니다.
   const [bookingWindow, setBookingWindow] = useState<BookingWindow | null>(
     null
   );
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   useEffect(() => {
-    // 보던 주를 유지하면서, 테니스장마다 다른 예약 가능 기간에 맞춥니다.
     const current = getBookingWindow(venue);
     setBookingWindow(current);
-    setSelectedDate((d) =>
-      d ? clampDate(d, current) : defaultDate(venue, current)
-    );
-  }, [venue]);
+    setSelectedDate(defaultDate(venue, current));
+  }, []);
 
   const weekDates = useMemo(
-    () => (selectedDate ? getWeekDates(selectedDate) : null),
+    () => (selectedDate ? getPageDates(venue, selectedDate) : null),
     [selectedDate]
   );
-  // 월요일을 기준으로 조회해서, 같은 주 안에서 날짜만 바꿀 때는 재요청하지 않습니다.
-  const monday = weekDates?.[0] ?? null;
-  const courts = useCourts(venue.id, monday);
-  const { fetchedAt, reload } = courts;
-  // 테니스장을 바꾼 직후 이전 테니스장의 결과가 비치지 않게 합니다.
-  const stale = courts.result !== null && courts.result.venue.id !== venue.id;
-  const result = stale ? null : courts.result;
-  const loading = courts.loading || stale;
+  // 첫날을 기준으로 조회해서, 같은 주 안에서 날짜만 바꿀 때는 재요청하지 않습니다.
+  const firstDate = weekDates?.[0] ?? null;
+  const { result, loading, fetchedAt, reload } = useCourts(venue.id, firstDate);
 
-  useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState !== "visible") return;
+  useAutoRefresh({
+    active,
+    fetchedAt,
+    reload,
+    onResume: () => {
       // 날짜가 바뀌었거나 다음 달 예약이 열렸을 수 있습니다.
       const current = getBookingWindow(venue);
       setBookingWindow(current);
       setSelectedDate((d) =>
         d && d >= current.first ? clampDate(d, current) : defaultDate(venue, current)
       );
-      if (fetchedAt && Date.now() - fetchedAt.getTime() > STALE_MS) reload();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [venue, fetchedAt, reload]);
+    },
+  });
 
   const failed = !loading && result?.status !== "ok";
   const schedule = useMemo(
@@ -86,22 +72,23 @@ export default function WeeklyCourts() {
     [loading, result, weekDates]
   );
 
-  // 월요일이 정기 휴무인 곳은 빼고, 예외로 운영하는 주에만 넣습니다.
-  const mondayOpen =
-    !venue.closedOnMonday || (schedule?.days[0].rows.length ?? 0) > 0;
-  // 지난 날짜와 아직 예약이 열리지 않은 날짜는 보여주지 않아요.
-  const visible = (indexes: number[]) =>
-    indexes.filter(
+  // 지난 날짜와 아직 예약이 열리지 않은 날짜는 보여주지 않아요. 월요일이 정기
+  // 휴무인 광주돔은 월요일도 빼고, 예외로 운영하는 주에만 넣습니다.
+  const mondayOpen = (schedule?.days[0].rows.length ?? 0) > 0;
+  const visible = (weekDates ?? [])
+    .map((_, i) => i)
+    .filter(
       (i) =>
-        weekDates && bookingWindow && isBookable(weekDates[i], bookingWindow)
+        bookingWindow &&
+        isBookable(weekDates![i], bookingWindow) &&
+        (mondayOpen || i !== 0)
     );
-  const weekdays = visible(mondayOpen ? [0, 1, 2, 3, 4] : [1, 2, 3, 4]);
-  const weekend = visible(WEEKEND);
+  const weekdays = visible.filter((i) => !isWeekend(weekDates![i]));
+  const weekend = visible.filter((i) => isWeekend(weekDates![i]));
   const courtCount = schedule?.courts.length ?? 0;
 
   return (
     <>
-      <VenueTabs selected={venue} onSelect={setVenue} />
       <header className="flex items-center gap-2 pb-1">
         <div className="mr-auto">
           <h1 className="text-base font-bold leading-tight">
@@ -119,26 +106,7 @@ export default function WeeklyCourts() {
                   })} 기준 남은 코트`}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={reload}
-          disabled={loading}
-          aria-label="새로고침"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-neutral-700 transition-colors hover:text-court active:bg-court-light"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className={`h-5 w-5 ${loading ? "animate-spin" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7" />
-          </svg>
-        </button>
+        <ReloadButton loading={loading} onClick={reload} />
         <a
           href={venue.reservationUrl}
           target="_blank"
@@ -203,8 +171,7 @@ export default function WeeklyCourts() {
       )}
 
       <footer className="pt-2 text-center text-[11px] text-neutral-500">
-        시작 시각 기준{venue.closedOnMonday && " · 월요일 휴무"}
-        {venue.courtNote && ` · ${venue.courtNote}`} · 예약 전 사이트에서 확인하세요
+        시작 시각 기준 · 월요일 휴무 · 예약 전 사이트에서 확인하세요
       </footer>
     </>
   );

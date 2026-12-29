@@ -1,5 +1,5 @@
 import { DaySchedule } from "@/lib/schedule";
-import { formatDateLabel, shortDate, weekdayLabel } from "@/lib/date";
+import { formatDateLabel, shortDate, weekdayColor, weekdayLabel } from "@/lib/date";
 import CourtNumbers from "./CourtNumbers";
 
 interface Props {
@@ -9,13 +9,6 @@ interface Props {
   courtCount: number;
   excludeTime?: string;
   large?: boolean;
-}
-
-function dayColor(date: string): string {
-  const weekday = weekdayLabel(date);
-  if (weekday === "토") return "text-blue-700";
-  if (weekday === "일") return "text-red-600";
-  return "text-neutral-900";
 }
 
 // 왼쪽에 시각, 오른쪽에 요일별 남은 코트 번호를 놓은 표입니다.
@@ -55,7 +48,7 @@ export default function SlotTable({
                 key={date}
                 scope="col"
                 aria-label={formatDateLabel(date)}
-                className={`whitespace-nowrap pb-1 font-bold ${dayColor(date)} ${large ? "text-sm" : "text-xs"}`}
+                className={`whitespace-nowrap pb-1 font-bold ${weekdayColor(date)} ${large ? "text-sm" : "text-xs"}`}
               >
                 {weekdayLabel(date)}
                 <span className="ml-1 text-[11px] font-medium text-neutral-600">
@@ -101,7 +94,7 @@ export default function SlotTable({
                         <CourtNumbers
                           open={row.open}
                           courtCount={courtCount}
-                          className={`font-bold ${dayColor(date)} ${
+                          className={`font-bold ${weekdayColor(date)} ${
                             large
                               ? "gap-x-2.5 text-sm leading-5"
                               : "gap-x-1.5 text-xs leading-[1.125rem]"

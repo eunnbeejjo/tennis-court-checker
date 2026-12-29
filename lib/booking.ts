@@ -1,5 +1,5 @@
 import { Venue } from "./types";
-import { addDays, longDate, todayStr, weekdayLabel } from "./date";
+import { addDays, getWeekDates, longDate, todayStr, weekdayLabel } from "./date";
 
 // 네이버 예약은 코트마다 열린 상품만 조회하므로 기간은 넉넉하게 둡니다.
 const NAVER_DAYS = 60;
@@ -41,6 +41,14 @@ export function getBookingWindow(
     last: utcDateStr(y, lastMonth + 1, 0),
     nextOpening: `${nextMonth}월 예약은 ${longDate(openingDate)} 9시 오픈`,
   };
+}
+
+// 한 화면에 보여줄 7일. 광주돔은 월~일 한 주, 사설코트는 고른 날부터 7일이라
+// 지난 요일로 빈칸이 생기지 않고 모든 요일이 항상 나옵니다.
+export function getPageDates(venue: Venue, date: string): string[] {
+  return venue.naverBusinessId
+    ? Array.from({ length: 7 }, (_, i) => addDays(date, i))
+    : getWeekDates(date);
 }
 
 export function clampDate(date: string, { first, last }: BookingWindow) {
